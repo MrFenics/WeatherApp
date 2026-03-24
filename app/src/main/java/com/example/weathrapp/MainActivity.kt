@@ -10,7 +10,6 @@ import androidx.appcompat.app.AppCompatActivity
 import org.json.JSONObject
 import java.net.URL
 import java.text.SimpleDateFormat
-import java.time.LocalDateTime
 import java.util.Date
 import java.util.Locale
 
@@ -36,7 +35,7 @@ class MainActivity : AppCompatActivity() {
 
         override fun doInBackground(vararg params: String?): String? {
             return try {
-                URL("https://api.openweathermap.org/data/2.5/weather?q=$CITY&units=metric&appid=$API")
+                URL("https://api.openweathermap.org/data/2.5/weather?q=$CITY&units=metric&lang=ru&appid=$API")
                     .readText(Charsets.UTF_8)
             } catch (e: Exception) {
                 e.printStackTrace()
@@ -59,6 +58,7 @@ class MainActivity : AppCompatActivity() {
                 val main = jsonObj.getJSONObject("main")
                 val sys = jsonObj.getJSONObject("sys")
                 val wind = jsonObj.getJSONObject("wind")
+                val weather = jsonObj.getJSONArray("weather").getJSONObject(0)
                 val updatedAt: Long = jsonObj.getLong("dt")
 
                 val offset  = jsonObj.getInt("timezone") / 3600
@@ -74,6 +74,7 @@ class MainActivity : AppCompatActivity() {
                 val windSpeed = wind.getString("speed") + " м/с"
                 val address = jsonObj.getString("name") + ", " + sys.getString("country")
                 val visibility = jsonObj.getString("visibility") + " м"
+                val weatherDescription = weather.getString("description")
 
                 findViewById<TextView>(R.id.address).text = address
                 findViewById<TextView>(R.id.updated_at).text = updatedAtText
@@ -92,6 +93,7 @@ class MainActivity : AppCompatActivity() {
                 findViewById<TextView>(R.id.wind).text = windSpeed
                 findViewById<TextView>(R.id.pressure).text = pressure
                 findViewById<TextView>(R.id.humidity).text = humidity
+                findViewById<TextView>(R.id.status).text = weatherDescription
 
                 findViewById<ProgressBar>(R.id.loader).visibility = View.GONE
                 findViewById<RelativeLayout>(R.id.mainContainer).visibility = View.VISIBLE
